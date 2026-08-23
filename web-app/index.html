@@ -51,7 +51,7 @@
       // The release-specific key runs this cleanup once after every deployment.
       // Older Listooo versions registered a Flutter service worker, which can
       // otherwise keep serving an outdated web app even after a new release.
-      var resetKey = 'listooo-sw-reset-2f60ebc';
+      var resetKey = 'listooo-sw-reset-0480f9f5596730316177695f8e282c212223cb58';
       if (!('serviceWorker' in navigator) || window.localStorage.getItem(resetKey)) {
         return;
       }
