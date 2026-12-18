@@ -1,174 +1,55 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="de">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
-  <base href="/">
-
-  <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Listooo - Einkaufs- & Listen App">
-  <meta name="google-signin-client_id" content="301950999840-fpucnafs84qkdlig08cb9kt2vad7vte5.apps.googleusercontent.com">
-  <meta name="google-maps-api-key" content="AIzaSyAi6V0zSBR4g9ch1nDiU1nZmVmkFoHClFk">
-
-  <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Listooo">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png?v=20260711-product-images-html">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png?v=20260711-product-images-html"/>
-
-  <title>Listooo</title>
-  <link rel="manifest" href="manifest.json?v=20260711-product-images-html">
-  <style>
-    .web-install-card {
-      position: fixed;
-      z-index: 999999;
-      left: 20px;
-      top: 20px;
-      width: min(390px, calc(100vw - 32px));
-      padding: 18px;
-      border: 1px solid rgba(98, 201, 107, .38);
-      border-radius: 22px;
-      background: rgba(20, 25, 21, .96);
-      color: #fff;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, .32);
-      font: 16px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      backdrop-filter: blur(18px);
-    }
-    .web-install-card[hidden] { display: none; }
-    .web-install-card__top { display: flex; gap: 14px; align-items: flex-start; }
-    .web-install-card__icon { width: 50px; height: 50px; border-radius: 14px; }
-    .web-install-card__copy { flex: 1; min-width: 0; }
-    .web-install-card__title { margin: 1px 0 4px; font-size: 18px; font-weight: 800; }
-    .web-install-card__text { margin: 0; color: #c7cec8; font-size: 14px; }
-    .web-install-card__close { border: 0; background: transparent; color: #aaa; font-size: 24px; cursor: pointer; }
-    .web-install-card__actions { display: flex; gap: 10px; margin-top: 16px; }
-    .web-install-card__button { flex: 1; border: 0; border-radius: 13px; padding: 12px 15px; font: inherit; font-weight: 800; cursor: pointer; }
-    .web-install-card__button--primary { background: #62c96b; color: #102513; }
-    .web-install-card__button--secondary { background: #303632; color: #eee; }
-    @media (max-width: 560px) {
-      .web-install-card { left: 16px; top: 54px; }
-    }
-  </style>
-</head>
-<body>
-  <aside class="web-install-card" id="web-install-card" role="dialog" aria-label="Listooo installieren" hidden>
-    <div class="web-install-card__top">
-      <img class="web-install-card__icon" src="icons/Icon-192.png" alt="">
-      <div class="web-install-card__copy">
-        <p class="web-install-card__title">Listooo installieren</p>
-        <p class="web-install-card__text" id="web-install-text">Nutze Listooo wie eine normale App in einem eigenen Fenster.</p>
-      </div>
-      <button class="web-install-card__close" id="web-install-close" type="button" aria-label="Schließen">×</button>
-    </div>
-    <div class="web-install-card__actions">
-      <button class="web-install-card__button web-install-card__button--secondary" id="web-install-later" type="button">Später</button>
-      <button class="web-install-card__button web-install-card__button--primary" id="web-install-button" type="button">Installieren</button>
-    </div>
-  </aside>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Listooo – Einkaufslisten, Aufgaben und Erinnerungen einfach organisieren.">
+  <meta name="theme-color" content="#0d140f">
+  <title>Listooo – Alles in einer Liste</title>
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css">
   <script>
-    (function () {
-      window.listoooDeferredInstallPrompt = null;
-      window.addEventListener('beforeinstallprompt', function (event) {
-        event.preventDefault();
-        window.listoooDeferredInstallPrompt = event;
-      });
-      window.addEventListener('appinstalled', function () {
-        window.listoooDeferredInstallPrompt = null;
-      });
-    })();
-
     (() => {
-      const card = document.getElementById('web-install-card');
-      const text = document.getElementById('web-install-text');
-      const installButton = document.getElementById('web-install-button');
-      const dismissKey = 'listooo-install-card-dismissed-v1';
-      const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-      const safari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
-      let deferredPrompt = null;
-
-      const hide = () => { card.hidden = true; };
-      const dismiss = () => { localStorage.setItem(dismissKey, '1'); hide(); };
-      const show = () => {
-        if (!standalone && !localStorage.getItem(dismissKey)) card.hidden = false;
-      };
-
-      document.getElementById('web-install-close').addEventListener('click', dismiss);
-      document.getElementById('web-install-later').addEventListener('click', dismiss);
-      window.addEventListener('appinstalled', () => { deferredPrompt = null; hide(); });
-      window.addEventListener('beforeinstallprompt', (event) => {
-        event.preventDefault();
-        deferredPrompt = event;
-        show();
-      });
-      installButton.addEventListener('click', async () => {
-        const prompt = deferredPrompt || window.listoooDeferredInstallPrompt;
-        if (prompt) {
-          prompt.prompt();
-          await prompt.userChoice;
-          deferredPrompt = null;
-          hide();
-          return;
+      if (!('serviceWorker' in navigator)) return;
+      const cleanupKey = 'listooo-root-worker-cleaned-v1';
+      navigator.serviceWorker.getRegistrations().then(async (registrations) => {
+        const rootScope = `${location.origin}/`;
+        const rootWorkers = registrations.filter((registration) => registration.scope === rootScope);
+        if (!rootWorkers.length) return;
+        await Promise.all(rootWorkers.map((registration) => registration.unregister()));
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((key) => caches.delete(key)));
         }
-        text.textContent = safari
-          ? 'In Safari: Teilen öffnen und „Zum Dock hinzufügen“ oder „Zum Home-Bildschirm“ wählen.'
-          : 'Klicke auf das Installationssymbol in der Adressleiste oder wähle im Browser-Menü „App installieren“.';
-        installButton.hidden = true;
-      });
-      if (!standalone) setTimeout(show, 1800);
-    })();
-
-    (function () {
-      // The release-specific key runs this cleanup once after every deployment.
-      // Older Listooo versions registered a Flutter service worker, which can
-      // otherwise keep serving an outdated web app even after a new release.
-      var resetKey = 'listooo-sw-reset-20261218-install-card-v3';
-      if (!('serviceWorker' in navigator) || window.localStorage.getItem(resetKey)) {
-        return;
-      }
-      window.localStorage.setItem(resetKey, '1');
-      navigator.serviceWorker.getRegistrations().then(function (registrations) {
-        return Promise.all(registrations.map(function (registration) {
-          return registration.unregister();
-        }));
-      }).then(function () {
-        if (!window.caches) {
-          return null;
+        if (!sessionStorage.getItem(cleanupKey)) {
+          sessionStorage.setItem(cleanupKey, '1');
+          location.reload();
         }
-        return caches.keys().then(function (keys) {
-          return Promise.all(keys.map(function (key) {
-            return caches.delete(key);
-          }));
-        });
-      }).then(function () {
-        window.location.reload();
-      }).catch(function () {
-        // Continue with the current load if the browser blocks cache cleanup.
       });
     })();
   </script>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
-  <script src="flutter_bootstrap.js?v=20260718-active-language-selection" async></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="assets/icon.png" alt=""><strong>List<span>ooo</span></strong></a>
+    <nav><a href="#funktionen">Funktionen</a><a class="nav-button" href="/app/">Web-App öffnen</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Einkaufs- & Listen-App</p>
+        <h1>Alles in einer Liste.<br><em>Einfach organisiert.</em></h1>
+        <p class="lead">Erstelle Einkaufslisten, Aufgaben und Erinnerungen – übersichtlich, schnell und direkt in deinem Browser.</p>
+        <div class="actions"><a class="primary" href="/app/">Web-App öffnen</a><span class="available">Jetzt auch im Browser</span></div>
+      </div>
+      <div class="preview"><img src="assets/preview.png" alt="Listooo zeigt Einkaufslisten und praktische Erinnerungen"></div>
+    </section>
+    <section class="features" id="funktionen">
+      <article><span>01</span><h2>Listen</h2><p>Einkäufe, Aufgaben und persönliche Listen schnell erstellen und abhaken.</p></article>
+      <article><span>02</span><h2>Erinnerungen</h2><p>Wichtige Einträge und Termine rechtzeitig im Blick behalten.</p></article>
+      <article><span>03</span><h2>Lokal</h2><p>Deine Inhalte bleiben lokal in deinem Browser und unter deiner Kontrolle.</p></article>
+    </section>
+  </main>
+  <footer><a class="brand" href="/"><strong>List<span>ooo</span></strong></a><p>Deine Listen-App aus der Schweiz.</p><div><a href="https://gennuapps.ch">Gennu Apps</a><a href="https://gennuapps.ch/datenschutz/listooo">Datenschutz</a></div></footer>
 </body>
 </html>
