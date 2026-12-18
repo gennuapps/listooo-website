@@ -33,8 +33,53 @@
 
   <title>Listooo</title>
   <link rel="manifest" href="manifest.json?v=20260711-product-images-html">
+  <style>
+    .web-install-card {
+      position: fixed;
+      z-index: 999999;
+      left: 20px;
+      top: 20px;
+      width: min(390px, calc(100vw - 32px));
+      padding: 18px;
+      border: 1px solid rgba(98, 201, 107, .38);
+      border-radius: 22px;
+      background: rgba(20, 25, 21, .96);
+      color: #fff;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, .32);
+      font: 16px/1.4 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      backdrop-filter: blur(18px);
+    }
+    .web-install-card[hidden] { display: none; }
+    .web-install-card__top { display: flex; gap: 14px; align-items: flex-start; }
+    .web-install-card__icon { width: 50px; height: 50px; border-radius: 14px; }
+    .web-install-card__copy { flex: 1; min-width: 0; }
+    .web-install-card__title { margin: 1px 0 4px; font-size: 18px; font-weight: 800; }
+    .web-install-card__text { margin: 0; color: #c7cec8; font-size: 14px; }
+    .web-install-card__close { border: 0; background: transparent; color: #aaa; font-size: 24px; cursor: pointer; }
+    .web-install-card__actions { display: flex; gap: 10px; margin-top: 16px; }
+    .web-install-card__button { flex: 1; border: 0; border-radius: 13px; padding: 12px 15px; font: inherit; font-weight: 800; cursor: pointer; }
+    .web-install-card__button--primary { background: #62c96b; color: #102513; }
+    .web-install-card__button--secondary { background: #303632; color: #eee; }
+    @media (max-width: 560px) {
+      .web-install-card { left: 16px; top: 54px; }
+    }
+  </style>
 </head>
 <body>
+  <aside class="web-install-card" id="web-install-card" role="dialog" aria-label="Listooo installieren" hidden>
+    <div class="web-install-card__top">
+      <img class="web-install-card__icon" src="icons/Icon-192.png" alt="">
+      <div class="web-install-card__copy">
+        <p class="web-install-card__title">Listooo installieren</p>
+        <p class="web-install-card__text" id="web-install-text">Nutze Listooo wie eine normale App in einem eigenen Fenster.</p>
+      </div>
+      <button class="web-install-card__close" id="web-install-close" type="button" aria-label="Schließen">×</button>
+    </div>
+    <div class="web-install-card__actions">
+      <button class="web-install-card__button web-install-card__button--secondary" id="web-install-later" type="button">Später</button>
+      <button class="web-install-card__button web-install-card__button--primary" id="web-install-button" type="button">Installieren</button>
+    </div>
+  </aside>
   <script>
     (function () {
       window.listoooDeferredInstallPrompt = null;
@@ -47,11 +92,51 @@
       });
     })();
 
+    (() => {
+      const card = document.getElementById('web-install-card');
+      const text = document.getElementById('web-install-text');
+      const installButton = document.getElementById('web-install-button');
+      const dismissKey = 'listooo-install-card-dismissed-v1';
+      const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      const safari = /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+      let deferredPrompt = null;
+
+      const hide = () => { card.hidden = true; };
+      const dismiss = () => { localStorage.setItem(dismissKey, '1'); hide(); };
+      const show = () => {
+        if (!standalone && !localStorage.getItem(dismissKey)) card.hidden = false;
+      };
+
+      document.getElementById('web-install-close').addEventListener('click', dismiss);
+      document.getElementById('web-install-later').addEventListener('click', dismiss);
+      window.addEventListener('appinstalled', () => { deferredPrompt = null; hide(); });
+      window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredPrompt = event;
+        show();
+      });
+      installButton.addEventListener('click', async () => {
+        const prompt = deferredPrompt || window.listoooDeferredInstallPrompt;
+        if (prompt) {
+          prompt.prompt();
+          await prompt.userChoice;
+          deferredPrompt = null;
+          hide();
+          return;
+        }
+        text.textContent = safari
+          ? 'In Safari: Teilen öffnen und „Zum Dock hinzufügen“ oder „Zum Home-Bildschirm“ wählen.'
+          : 'Klicke auf das Installationssymbol in der Adressleiste oder wähle im Browser-Menü „App installieren“.';
+        installButton.hidden = true;
+      });
+      if (!standalone) setTimeout(show, 1800);
+    })();
+
     (function () {
       // The release-specific key runs this cleanup once after every deployment.
       // Older Listooo versions registered a Flutter service worker, which can
       // otherwise keep serving an outdated web app even after a new release.
-      var resetKey = 'listooo-sw-reset-20261218-listooo-web';
+      var resetKey = 'listooo-sw-reset-20261218-install-card-v3';
       if (!('serviceWorker' in navigator) || window.localStorage.getItem(resetKey)) {
         return;
       }
